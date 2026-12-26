@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mynic Finance Video Studio</title>
+<style>
+  :root{--bg:#0B1117;--panel:#111923;--border:#1F2A37;--text:#F8FAFC;--muted:#94A3B8;--brand:#00B86B}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1220px;margin:0 auto;padding:24px;display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+  .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+  label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:0.04em}
+  input,select,textarea{width:100%;background:#0B1117;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;outline:none;transition:border-color 160ms}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+  textarea{resize:vertical;min-height:54px}
+  .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{flex:1;min-width:100px;border:none;border-radius:10px;padding:11px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform 120ms,background-color 160ms,opacity 160ms}
+  button:active{transform:scale(0.97)}
+  .btn-primary{background:#059669;color:#FFFFFF}
+  .btn-primary:hover{background:#10D480}
+  .btn-sec{background:#1F2A37;color:var(--text)}
+  .btn-sec:hover{background:#2B3A4D}
+  .btn-rand{background:linear-gradient(135deg,#047857,#059669);color:#FFFFFF}
+  button:disabled{opacity:0.5;cursor:not-allowed}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+  canvas{max-width:100%;max-height:76vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.55);border:1px solid var(--border);background:#0B1117}
+  .status{font-size:13px;color:var(--muted);min-height:20px;text-align:center}
+  .bar{width:100%;max-width:440px;height:6px;border-radius:99px;background:#1F2A37;overflow:hidden}
+  .bar-in{height:100%;width:0%;background:var(--brand);transition:width 80ms linear}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1>
+      <svg viewBox="0 0 64 64" width="28" height="28"><rect width="64" height="64" rx="14" fill="#0B1117"/><polygon points="32,8 53,20 53,44 32,56 11,44 11,20" fill="none" stroke="#FFFFFF" stroke-width="5"/><path d="M19 43V23h5.8L32 32l14-14 3.4 3.4L32 39.8 24.8 31V43H19z" fill="#00B86B"/><path d="M40.5 29.5L46 24v19h-5.5V29.5z" fill="#00B86B"/><polygon points="40.5,15.5 54,11 50.5,24.5" fill="#00B86B"/></svg>
+      Mynic Video Studio
+    </h1>
+    <p class="sub">Unique every time. Built-in synth music + SFX. Exports MP4 (with fallback) at 60fps, zero watermark.</p>
+
+    <div class="row" style="margin-top:0">
+      <button class="btn-rand" id="randBtn">🎲 New Random Video</button>
+    </div>
+
+    <label for="fmt">Format</label>
+    <select id="fmt">
+      <option value="9:16">9:16 Vertical (Shorts / Reels / TikTok)</option>
+      <option value="16:9">16:9 Landscape (YouTube / Site)</option>
+    </select>
+
+    <label for="res">Resolution</label>
+    <select id="res">
+      <option value="4k" selected>4K Ultra HD (2160×3840 / 3840×2160)</option>
+      <option value="1080">1080p Full HD (Faster Export)</option>
+    </select>
+
+    <label for="theme">Color Mood</label>
+    <select id="theme">
+      <option value="dark">Dark Apple (#0B1117)</option>
+      <option value="emerald">Midnight Emerald (#061A14)</option>
+      <option value="slate">Ocean Slate (#0B1324)</option>
+      <option value="light">Clean Light (#F8FAFC)</option>
+    </select>
+
+    <label for="hook">Scene 1 — Hook Text</label>
+    <textarea id="hook">Tired of tracking credit cards in a spreadsheet?
+Try this instead.</textarea>
+
+    <label for="cardsText">Scene 2 — Cards Caption</label>
+    <input id="cardsText" value="One glance. You know what’s due.">
+
+    <label for="aiPrompt">Scene 3 — Ask Mynic AI Question</label>
+    <input id="aiPrompt" value="What cards are due this week?">
+
+    <label for="cta">Outro URL</label>
+    <input id="cta" value="mynic.vercel.app">
+
+    <div class="row">
+      <button class="btn-sec" id="playBtn">▶ Preview w/ Sound</button>
+      <button class="btn-primary" id="recBtn">⬇ Export MP4</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn-rand" id="batch5Btn">🎬 Make 5 Unique Videos</button>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">Videos Made (<span id="vidCount">0</span>)</span>
+        <button type="button" id="clearVidsBtn" style="flex:0;min-width:auto;padding:3px 8px;font-size:11px;background:#1F2A37;color:var(--muted)">Clear</button>
+      </div>
+      <div id="vidList" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;font-size:12px"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="bar"><div class="bar-in" id="prog"></div></div>
+    <div class="status" id="status">Press New Random Video or Preview w/ Sound.</div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const DURATION = 16000;
+let raf = null, startTime = 0, playing = false, recording = false;
+
+const HOOKS = [
+  "Tired of tracking credit cards in a spreadsheet?\nTry this instead.",
+  "Ever forget which credit card is due?\nYeah, me too. Until this.",
+  "Stop tracking credit cards in messy Excel sheets.\nDo this instead.",
+  "One glance. Every card. Zero ads.\nMeet Mynic Finance.",
+  "I replaced a giant family spreadsheet\nwith a private encrypted web app.",
+  "Managing multiple cards shouldn't feel stressful.\nMake it visual.",
+  "Never miss a payment or 0% promo again.\nMeet Mynic Finance.",
+  "No bank login. No ads. Total privacy.\nJust clear numbers.",
+  "Your credit cards, loans, and bills\nin one calm, fast view.",
+  "Ditch the messy spreadsheet chaos.\nSee what's due in 2 seconds.",
+  "Built for real people who actually track\nevery dollar and due date.",
+  "Stop guessing what you owe this month.\nKnow instantly.",
+  "Every due date color-coded.\nZero stress.",
+  "Private by design.\nEncrypted before it leaves your device.",
+  "The calmest way to track\nyour entire financial life.",
+  "Finally, a finance tracker\nthat respects your privacy.",
+  "Track smarter, pay on time,\nand keep your money yours.",
+  "One clean screen.\nEvery balance under control.",
+  "Say goodbye to late fees\nand forgotten promo dates.",
+  "Simple enough for every day.\nSmart enough for every goal."
+];
+const CARD_CAPS = [
+  "One glance. You know what’s due.",
+  "Red = Pay it. Yellow = Min. Green = Good.",
+  "Every card auto-sorted by due date.",
+  "Zero guesswork. Zero missed payments.",
+  "Urgent bills always jump to the top.",
+  "Track every Balance Transfer separately.",
+  "Color-coded clarity for every card.",
+  "Log bills and payments in seconds.",
+  "Live due-date ticker across the top.",
+  "Clean, fast, and built for real life."
+];
+const AI_QS = [
+  "What cards are due this week?",
+  "How do I get under 30% utilization?",
+  "Show all my balance transfers.",
+  "What is my total minimum due?",
+  "Which card has the highest APR?",
+  "Give me a quick card status summary.",
+  "How much interest am I paying monthly?",
+  "What are my upcoming bills?",
+  "How much is safe to spend today?",
+  "Explain what balance transfer means.",
+  "Which loan should I pay off first?",
+  "How much did I spend this month?",
+  "What are my recurring subscriptions?",
+  "When is my next bill due?",
+  "Am I staying under my budget?",
+  "What is my current net worth?",
+  "How fast can I pay off my cards?",
+  "Explain APR vs APY simply.",
+  "Show cards over 30% utilization.",
+  "What is my monthly minimum total?"
+];
+const OUTRO_TAGS = [
+  "Private. Encrypted. Zero Ads.",
+  "Your money. Your rules. Zero tracking.",
+  "Built for clarity. Designed for privacy.",
+  "No bank login. No ads. Total peace of mind.",
+  "Fast, calm, and end-to-end encrypted.",
+  "Every card, loan, and bill in one place.",
+  "Simple enough for daily use. Powerful under the hood.",
+  "Zero clutter. Zero surprises.",
+  "Stop guessing. Start knowing.",
+  "Take control of every due date today.",
+  "Clarity for every card you carry.",
+  "Built to be fast, private, and effortless.",
+  "Track every dollar with confidence.",
+  "Your finances, finally organized.",
+  "Smart tracking without the noise."
+];
+let currentOutro = OUTRO_TAGS[0];
+const THEMES = {
+  dark:    { bg:'#0B1117', fg:'#F8FAFC', muted:'#94A3B8', card:'#111923', border:'#1F2A37', glow:'rgba(0,184,107,0.16)' },
+  emerald: { bg:'#051A14', fg:'#ECFDF5', muted:'#6EE7B7', card:'#0A2920', border:'#134E3A', glow:'rgba(16,185,129,0.22)' },
+  slate:   { bg:'#0B1324', fg:'#F8FAFC', muted:'#93C5FD', card:'#121E36', border:'#1E3258', glow:'rgba(16,185,129,0.16)' },
+  light:   { bg:'#F8FAFC', fg:'#0F172A', muted:'#475569', card:'#FFFFFF', border:'#E2E8F0', glow:'rgba(0,184,107,0.10)' }
+};
+const CHORDS = [
+  [220, 261.63, 329.63, 392.00], // Am7
+  [174.61, 220, 261.63, 329.63], // Fmaj7
+  [261.63, 329.63, 392.00, 493.88], // Cmaj7
+  [196.00, 246.94, 293.66, 392.00]  // G
+];
+const FAKE_DUE_NAMES = ['Sapphire Rewards','Apex Platinum','Nova Cashback','Horizon Visa','Vertex Gold','Pulse Mastercard','Orbit Reserve','Summit Travel','Atlas Blue','Meridian Card','Beacon Rewards','Crest Everyday'];
+const FAKE_MIN_NAMES = ['Prime Cash','Aero Miles','Metro Flex','Coastal Rewards','Civic Preferred','Spark Cashback','Breeze Travel','Unity Everyday','Cobalt Card','Echo Rewards','Zenith Gold','Vista Plus'];
+const FAKE_FULL_NAMES = ['Cloud Debit+','Clear Zero','Lite Rewards','Emerald Cash','Pure Everyday','Simple Pay','Swift Card','Harbor Blue','Mint Reserve','Peak Cashback','Relay Card','Solace Visa'];
+const _pick = (a) => a[Math.floor(Math.random() * a.length)];
+const _randBal = (min, max) => Math.round((min + Math.random() * (max - min)) * 100) / 100;
+function makeRandomCards() {
+  const dDays = 1 + Math.floor(Math.random() * 6);
+  const bt1 = (1 + Math.floor(Math.random() * 6)) * 500;
+  const bt2 = (1 + Math.floor(Math.random() * 5)) * 500;
+  const btDays = 14 + Math.floor(Math.random() * 70);
+  return [
+    { name:_pick(FAKE_DUE_NAMES), status:`Due in ${dDays}d`, bal:_randBal(850, 6400), bg:'#FEF2F2', bd:'#FCA5A5', pb:'#FEE2E2', pf:'#991B1B', bt:`BT: $${bt1.toLocaleString()}` },
+    { name:_pick(FAKE_MIN_NAMES), status:'Paid Min', bal:_randBal(420, 2900), bg:'#FEFCE8', bd:'#FDE047', pb:'#FEF08A', pf:'#854D0E', bt:`BT: $${bt2.toLocaleString()} (${btDays}d)` },
+    { name:_pick(FAKE_FULL_NAMES), status:'Paid Full', bal:0.00, bg:'#F0FDF4', bd:'#86EFAC', pb:'#DCFCE7', pf:'#166534', bt:'' }
+  ];
+}
+let currentCards = makeRandomCards();
+let seedOffset = 0;
+
+const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+function getUsedCombos() {
+  try { return new Set(JSON.parse(localStorage.getItem('mynic_used_combos') || '[]')); } catch { return new Set(); }
+}
+function randomize() {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const themeKeys = Object.keys(THEMES);
+  const used = getUsedCombos();
+  let th, hk, cp, aq, ot, sig;
+  for (let tries = 0; tries < 50; tries++) {
+    th = pick(themeKeys); hk = pick(HOOKS); cp = pick(CARD_CAPS); aq = pick(AI_QS); ot = pick(OUTRO_TAGS);
+    sig = `${th}|${HOOKS.indexOf(hk)}|${CARD_CAPS.indexOf(cp)}|${AI_QS.indexOf(aq)}|${OUTRO_TAGS.indexOf(ot)}`;
+    if (!used.has(sig)) break;
+  }
+  used.add(sig);
+  try { localStorage.setItem('mynic_used_combos', JSON.stringify(Array.from(used).slice(-5000))); } catch {}
+  document.getElementById('theme').value = th;
+  document.getElementById('hook').value = hk;
+  document.getElementById('cardsText').value = cp;
+  document.getElementById('aiPrompt').value = aq;
+  currentCards = makeRandomCards();
+  currentOutro = ot;
+  seedOffset = Math.floor(Math.random() * 1000);
+  drawFrame(0);
+  document.getElementById('status').textContent = `Unique video #${used.size} ready! Press Preview or Export MP4.`;
+}
+document.getElementById('randBtn').addEventListener('click', randomize);
+let SCALE = 2;
+function applyRes() {
+  const f = document.getElementById('fmt').value;
+  const q = document.getElementById('res').value;
+  SCALE = q === '4k' ? 2 : 1;
+  cv.width = (f === '9:16' ? 1080 : 1920) * SCALE;
+  cv.height = (f === '9:16' ? 1920 : 1080) * SCALE;
+  drawFrame(0);
+}
+document.getElementById('fmt').addEventListener('change', applyRes);
+document.getElementById('res').addEventListener('change', applyRes);
+document.getElementById('theme').addEventListener('change', () => drawFrame(0));
+
+// Built-in Web Audio API Ambient Synth + SFX Generator
+function createSoundtrack(durationSec = 16) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  const dest = ac.createMediaStreamDestination();
+  const master = ac.createGain();
+  master.gain.value = 0.22;
+  master.connect(ac.destination);
+  master.connect(dest);
+
+  const now = ac.currentTime;
+  // Soft evolving pad chords every 4s
+  const shift = (seedOffset % 5) * 1.03;
+  CHORDS.forEach((chord, ci) => {
+    const t0 = now + ci * 4;
+    chord.forEach((freq) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq * (shift > 0 ? (0.94 + (seedOffset % 3) * 0.06) : 1);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.6);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 3.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.95);
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + 4.0);
+    });
+  });
+  // Crisp transition chimes at scene cuts (0s, 3.5s, 8.2s, 12.2s)
+  [0.05, 3.5, 8.2, 12.2].forEach((sec, idx) => {
+    const t0 = now + sec;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(idx === 3 ? 523.25 : 440 + idx * 55, t0);
+    osc.frequency.exponentialRampToValueAtTime(idx === 3 ? 783.99 : 660 + idx * 45, t0 + 0.22);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(0.20, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + 0.5);
+  });
+  return { ac, stream: dest.stream, stop: () => { try { ac.close(); } catch {} } };
+}
+
+function roundRect(x, y, w, h, r, fill, stroke, lw = 2) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else { const rad = Math.min(r, w/2, h/2); ctx.moveTo(x+rad,y); ctx.arcTo(x+w,y,x+w,y+h,rad); ctx.arcTo(x+w,y+h,x,y+h,rad); ctx.arcTo(x,y+h,x,y,rad); ctx.arcTo(x,y,x+w,y,rad); ctx.closePath(); }
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawLogo(cx, cy, size) {
+  ctx.save(); ctx.translate(cx - size/2, cy - size/2); ctx.scale(size/64, size/64);
+  roundRect(0, 0, 64, 64, 14, '#0B1117', 'rgba(255,255,255,0.16)', 1.5);
+  ctx.beginPath(); ctx.moveTo(32,8); ctx.lineTo(53,20); ctx.lineTo(53,44); ctx.lineTo(32,56); ctx.lineTo(11,44); ctx.lineTo(11,20); ctx.closePath();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.lineJoin = 'miter'; ctx.stroke();
+  ctx.fillStyle = '#00B86B';
+  ctx.beginPath(); ctx.moveTo(19,43); ctx.lineTo(19,23); ctx.lineTo(24.8,23); ctx.lineTo(32,32); ctx.lineTo(46,18); ctx.lineTo(49.4,21.4); ctx.lineTo(32,39.8); ctx.lineTo(24.8,31); ctx.lineTo(24.8,43); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(40.5,29.5); ctx.lineTo(46,24); ctx.lineTo(46,43); ctx.lineTo(40.5,43); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(40.5,15.5); ctx.lineTo(54,11); ctx.lineTo(50.5,24.5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function wrapText(text, x, y, maxW, lineH) {
+  const words = text.split(/\s+/); let line = '', lines = [];
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  const startY = y - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((ln, i) => ctx.fillText(ln, x, startY + i * lineH));
+}
+
+function drawFrame(ms) {
+  const W = cv.width / SCALE, H = cv.height / SCALE, vert = H > W;
+  ctx.save();
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  const th = THEMES[document.getElementById('theme').value] || THEMES.dark;
+  const t = Math.max(0, Math.min(DURATION, ms));
+
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+  const grd = ctx.createRadialGradient(W*0.5, H*0.42, 40, W*0.5, H*0.42, Math.max(W,H)*0.65);
+  grd.addColorStop(0, th.glow); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  if (t < 3500) {
+    const p = easeOut(t / 700), out = t > 3000 ? 1 - (t - 3000) / 500 : 1;
+    ctx.globalAlpha = p * out;
+    drawLogo(W/2, H*0.33 + (1-p)*40, vert ? 180 : 150);
+    ctx.fillStyle = th.fg;
+    ctx.font = `800 ${vert ? 68 : 58}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    (document.getElementById('hook').value || '').split('\n').forEach((ln, i) =>
+      wrapText(ln, W/2, H*0.53 + (1-p)*30 + i * (vert ? 115 : 88), W*0.84, vert ? 82 : 70)
+    );
+  } else if (t < 8200) {
+    const lt = t - 3500, out = lt > 4200 ? 1 - (lt - 4200) / 500 : 1;
+    ctx.globalAlpha = out;
+    ctx.fillStyle = th.fg;
+    ctx.font = `800 ${vert ? 58 : 48}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    wrapText(document.getElementById('cardsText').value || 'One glance.', W/2, H*0.18, W*0.85, 68);
+    const cards = currentCards;
+    cards.forEach((c, idx) => {
+      const p = easeOut((lt - idx * 240) / 650);
+      const cw = vert ? W*0.86 : W*0.28, ch = vert ? 240 : 280;
+      const cx = vert ? (W - cw)/2 : (W*0.06 + idx*(cw + W*0.02));
+      const cy = vert ? (H*0.29 + idx*(ch+36) + (1-p)*70) : (H*0.36 + (1-p)*70);
+      ctx.save(); ctx.globalAlpha = p * out;
+      roundRect(cx, cy, cw, ch, 26, c.bg, c.bd, 3);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#0F172A';
+      ctx.font = `700 ${vert ? 40 : 30}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.fillText(c.name, cx + 34, cy + 68);
+      ctx.font = `700 ${vert ? 28 : 22}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      const bw = ctx.measureText(c.status).width + 36;
+      roundRect(cx + cw - bw - 30, cy + 40, bw, 52, 99, c.pb);
+      ctx.fillStyle = c.pf; ctx.textAlign = 'center'; ctx.fillText(c.status, cx + cw - bw/2 - 30, cy + 66);
+      const roll = easeOut((lt - idx * 240) / 1400);
+      ctx.textAlign = 'left'; ctx.fillStyle = c.bal > 0 ? '#DC2626' : '#059669';
+      ctx.font = `800 ${vert ? 64 : 46}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.fillText('$' + (c.bal * roll).toLocaleString('en-CA', { minimumFractionDigits:2, maximumFractionDigits:2 }), cx + 34, cy + (vert ? 160 : 175));
+      if (c.bt) { ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.font = `600 ${vert ? 26 : 20}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; ctx.fillText(c.bt, cx + cw - 34, cy + (vert ? 160 : 230)); }
+      ctx.restore();
+    });
+    const ty = vert ? H*0.84 : H*0.78;
+    roundRect(W*0.05, ty, W*0.9, 86, 99, th.card, th.border, 2);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(W*0.05, ty, W*0.9, 86, 99); ctx.clip();
+    const tx = W*0.95 - (lt * 0.28) % (W * 1.4);
+    ctx.textAlign = 'left'; ctx.font = `700 ${vert ? 32 : 28}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    const t1 = '● ' + currentCards[0].name + ': ' + currentCards[0].status + '   •   ';
+    const t2 = '● ' + currentCards[1].name + ': ' + currentCards[1].bt + '   •   ';
+    const t3 = '● ' + currentCards[2].name + ': Paid Full';
+    ctx.fillStyle = '#EF4444'; ctx.fillText(t1, tx, ty + 43);
+    const x2 = tx + ctx.measureText(t1).width;
+    ctx.fillStyle = '#EAB308'; ctx.fillText(t2, x2, ty + 43);
+    const x3 = x2 + ctx.measureText(t2).width;
+    ctx.fillStyle = '#10B981'; ctx.fillText(t3, x3, ty + 43);
+    ctx.restore();
+  } else if (t < 12200) {
+    const lt = t - 8200, out = lt > 3700 ? 1 - (lt - 3700) / 500 : 1;
+    ctx.globalAlpha = out;
+    ctx.fillStyle = th.fg; ctx.font = `800 ${vert ? 60 : 52}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText('Ask Mynic AI', W/2, H*0.2);
+    ctx.fillStyle = '#00B86B'; ctx.font = `700 ${vert ? 34 : 28}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText('100% private · Runs on your device', W/2, H*0.26);
+    const prompt = document.getElementById('aiPrompt').value || 'What cards are due this week?';
+    const typed = prompt.slice(0, Math.floor(prompt.length * Math.min(1, lt / 1100)));
+    roundRect(W*0.1, H*0.36, W*0.8, 120, 26, '#059669');
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.font = `700 ${vert ? 38 : 34}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText(typed + (lt < 1200 ? '|' : ''), W*0.14, H*0.36 + 60);
+    if (lt > 1200) {
+      const rp = easeOut((lt - 1200) / 500);
+      ctx.globalAlpha = rp * out;
+      roundRect(W*0.1, H*0.48 + (1-rp)*30, W*0.8, vert ? 340 : 260, 26, th.card, th.border, 2);
+      ctx.fillStyle = th.fg; ctx.font = `700 ${vert ? 34 : 30}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.fillText('Next Credit Card Due Dates:', W*0.14, H*0.48 + 70 + (1-rp)*30);
+      ctx.font = `600 ${vert ? 30 : 26}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.fillStyle = '#F87171'; ctx.fillText('• ' + currentCards[0].name + ': ' + currentCards[0].status + ' — $' + currentCards[0].bal.toLocaleString(), W*0.14, H*0.48 + 140 + (1-rp)*30);
+      ctx.fillStyle = '#FACC15'; ctx.fillText('• ' + currentCards[1].name + ': Paid Min — ' + currentCards[1].bt, W*0.14, H*0.48 + 205 + (1-rp)*30);
+      ctx.fillStyle = '#34D399'; ctx.fillText('• ' + currentCards[2].name + ': Paid Full — $0.00', W*0.14, H*0.48 + 270 + (1-rp)*30);
+    }
+  } else {
+    const lt = t - 12200, p = easeOut(lt / 700);
+    ctx.globalAlpha = p;
+    drawLogo(W/2, H*0.40 + (1-p)*40, vert ? 260 : 220);
+    ctx.fillStyle = th.fg; ctx.font = `800 ${vert ? 78 : 68}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText('Mynic Finance', W/2, H*0.58 + (1-p)*20);
+    ctx.fillStyle = th.muted; ctx.font = `600 ${vert ? 36 : 30}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText(currentOutro, W/2, H*0.645 + (1-p)*20);
+    roundRect(W*0.13, H*0.70, W*0.74, 122, 99, '#059669');
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `800 ${vert ? 54 : 46}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText(document.getElementById('cta').value || 'mynic.vercel.app', W/2, H*0.70 + 61);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  document.getElementById('prog').style.width = ((t / DURATION) * 100).toFixed(1) + '%';
+}
+
+function play(onDone) {
+  if (raf) cancelAnimationFrame(raf);
+  playing = true;
+  startTime = performance.now();
+  const loop = (now) => {
+    const elapsed = now - startTime;
+    drawFrame(elapsed);
+    if (elapsed < DURATION) raf = requestAnimationFrame(loop);
+    else { playing = false; if (onDone) onDone(); }
+  };
+  raf = requestAnimationFrame(loop);
+}
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  let sfx = null;
+  try { sfx = createSoundtrack(); if (sfx.ac.state === 'suspended') sfx.ac.resume().catch(() => {}); } catch {}
+  document.getElementById('status').textContent = 'Playing preview with music & SFX (16s)…';
+  play(() => { if (sfx) sfx.stop(); document.getElementById('status').textContent = 'Done! Click Export MP4 to download.'; });
+});
+
+document.getElementById('recBtn').addEventListener('click', () => {
+  if (recording) return;
+  if (!cv.captureStream || !window.MediaRecorder) {
+    document.getElementById('status').textContent = 'Try Chrome, Edge, or Brave to export video.';
+    return;
+  }
+  recording = true;
+  document.getElementById('recBtn').disabled = true;
+  document.getElementById('playBtn').disabled = true;
+  document.getElementById('status').textContent = 'Recording 60fps video + music + SFX… wait 16 seconds.';
+  const sfx = createSoundtrack();
+  const vStream = cv.captureStream(60);
+  const combined = new MediaStream([...vStream.getVideoTracks(), ...sfx.stream.getAudioTracks()]);
+  if (sfx.ac.state === 'suspended') sfx.ac.resume().catch(() => {});
+  const candidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
+  let rec = null, mp4Type = 'video/webm';
+  for (const mt of candidates) {
+    try {
+      if (mt && !MediaRecorder.isTypeSupported(mt)) continue;
+      rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 18000000 : 6000000 }) : new MediaRecorder(combined);
+      mp4Type = rec.mimeType || mt || 'video/webm';
+      break;
+    } catch {}
+  }
+  if (!rec) {
+    sfx.stop(); recording = false;
+    document.getElementById('recBtn').disabled = false;
+    document.getElementById('playBtn').disabled = false;
+    document.getElementById('status').textContent = 'Could not start video recorder — try Chrome or Edge.';
+    return;
+  }
+  const ext = mp4Type.includes('mp4') ? 'mp4' : 'webm';
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => {
+    sfx.stop();
+    const blob = new Blob(chunks, { type: mp4Type });
+    const a = document.createElement('a');
+    const _u = URL.createObjectURL(blob);
+    a.href = _u;
+    a.download = `mynic-promo-${Date.now()}.${ext}`;
+    videoBlobUrls.set(a.download, _u);
+    a.click();
+    recording = false;
+    document.getElementById('recBtn').disabled = false;
+    document.getElementById('playBtn').disabled = false;
+    if (typeof logMadeVideo === 'function') logMadeVideo(a.download);
+    document.getElementById('status').textContent = `Downloaded ${a.download} (${ext.toUpperCase()} with sound)!`;
+  };
+  rec.start();
+  play(() => rec.stop());
+});
+
+
+window.addEventListener('error', (e) => { const s = document.getElementById('status'); if (s) s.textContent = 'Error: ' + (e.message || 'Unknown error'); });
+
+function recordOneVideo(prefix = 'mynic-promo') {
+  return new Promise((resolve) => {
+    const sfx = createSoundtrack();
+    if (sfx.ac.state === 'suspended') sfx.ac.resume().catch(() => {});
+    const vStream = cv.captureStream(60);
+    const combined = new MediaStream([...vStream.getVideoTracks(), ...sfx.stream.getAudioTracks()]);
+    const candidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
+    let rec = null, mp4Type = 'video/webm';
+    for (const mt of candidates) {
+      try {
+        if (mt && !MediaRecorder.isTypeSupported(mt)) continue;
+        rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 18000000 : 6000000 }) : new MediaRecorder(combined);
+        mp4Type = rec.mimeType || mt || 'video/webm';
+        break;
+      } catch {}
+    }
+    if (!rec) { sfx.stop(); resolve(null); return; }
+    const ext = mp4Type.includes('mp4') ? 'mp4' : 'webm';
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      sfx.stop();
+      const blob = new Blob(chunks, { type: mp4Type });
+      const a = document.createElement('a');
+      const _u = URL.createObjectURL(blob);
+      a.href = _u;
+      a.download = `${prefix}-${Date.now()}.${ext}`;
+      videoBlobUrls.set(a.download, _u);
+      a.click();
+      if (typeof logMadeVideo === 'function') logMadeVideo(a.download);
+      resolve(a.download);
+    };
+    rec.start();
+    play(() => rec.stop());
+  });
+}
+
+document.getElementById('batch5Btn').addEventListener('click', async () => {
+  if (recording) return;
+  recording = true;
+  document.getElementById('batch5Btn').disabled = true;
+  document.getElementById('recBtn').disabled = true;
+  document.getElementById('playBtn').disabled = true;
+  document.getElementById('randBtn').disabled = true;
+  for (let i = 1; i <= 5; i++) {
+    randomize();
+    document.getElementById('status').textContent = `Making video ${i} of 5 (unique style + sound)…`;
+    await recordOneVideo(`mynic-batch-${i}of5`);
+  }
+  recording = false;
+  document.getElementById('batch5Btn').disabled = false;
+  document.getElementById('recBtn').disabled = false;
+  document.getElementById('playBtn').disabled = false;
+  document.getElementById('randBtn').disabled = false;
+  document.getElementById('status').textContent = 'Done! All 5 unique videos downloaded!';
+});
+
+
+const videoBlobUrls = new Map();
+function getMadeVideos() {
+  try { return JSON.parse(localStorage.getItem('mynic_made_videos') || '[]'); } catch { return []; }
+}
+function renderMadeVideos() {
+  const list = getMadeVideos();
+  const el = document.getElementById('vidList');
+  const cnt = document.getElementById('vidCount');
+  if (cnt) cnt.textContent = String(list.length);
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px">No videos exported yet.</div>';
+    return;
+  }
+  el.innerHTML = list.map((v) =>
+    `<div style="padding:7px 9px;border-radius:8px;background:#0B1117;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px">` +
+      `<div style="min-width:0;flex:1"><div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.title.replace(/</g,'&lt;')}</div>` +
+      `<div style="font-size:10.5px;color:var(--muted)">${v.file.replace(/</g,'&lt;')} · ${v.fmt} · ${v.time}</div></div>` +
+      (videoBlobUrls.has(v.file) ? `<a href="${videoBlobUrls.get(v.file)}" download="${v.file.replace(/"/g,'')}" style="flex-shrink:0;background:#059669;color:#FFFFFF;text-decoration:none;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:6px">⬇</a>` : '') +
+    `</div>`
+  ).join('');
+}
+function logMadeVideo(file) {
+  const rawHook = (document.getElementById('hook').value || 'Mynic Finance Promo').split('\n')[0].trim();
+  const fmt = document.getElementById('fmt').value + ' ' + (document.getElementById('res').value === '4k' ? '4K' : '1080p');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const list = getMadeVideos();
+  list.unshift({ title: rawHook, file, fmt, time });
+  try { localStorage.setItem('mynic_made_videos', JSON.stringify(list.slice(0, 50))); } catch {}
+  renderMadeVideos();
+}
+document.getElementById('clearVidsBtn').addEventListener('click', () => {
+  try { localStorage.removeItem('mynic_made_videos'); } catch {}
+  renderMadeVideos();
+});
+
+renderMadeVideos();
+applyRes();
+</script>
+</body>
+</html>
