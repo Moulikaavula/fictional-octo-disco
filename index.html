@@ -31,7 +31,7 @@
   .status{font-size:13px;color:var(--muted);min-height:20px;text-align:center}
   .bar{width:100%;max-width:440px;height:6px;border-radius:99px;background:#1F2A37;overflow:hidden}
   .bar-in{height:100%;width:0%;background:var(--brand);transition:width 80ms linear}
-</style>
+@media (max-width:640px){.wrap{padding:12px;gap:14px}.stage{order:-1}canvas{max-height:58vh;width:auto}button{min-height:44px;font-size:14px}.panel{padding:14px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -54,8 +54,8 @@
 
     <label for="res">Resolution</label>
     <select id="res">
-      <option value="4k" selected>4K Ultra HD (2160×3840 / 3840×2160)</option>
-      <option value="1080">1080p Full HD (Faster Export)</option>
+      <option value="1080" selected>1080p Full HD (Crisp & Fast)</option>
+      <option value="4k">4K Ultra HD (2160×3840 / 3840×2160)</option>
     </select>
 
     <label for="theme">Color Mood</label>
@@ -241,7 +241,7 @@ function randomize() {
   document.getElementById('status').textContent = `Unique video #${used.size} ready! Press Preview or Export MP4.`;
 }
 document.getElementById('randBtn').addEventListener('click', randomize);
-let SCALE = 2;
+let SCALE = 1;
 function applyRes() {
   const f = document.getElementById('fmt').value;
   const q = document.getElementById('res').value;
@@ -431,6 +431,11 @@ function drawFrame(ms) {
     ctx.fillStyle = '#FFFFFF'; ctx.font = `800 ${vert ? 54 : 46}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
     ctx.fillText(document.getElementById('cta').value || 'mynic.vercel.app', W/2, H*0.70 + 61);
   }
+  // Sleek cinema progress bar along bottom edge
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(0, H - 10, W, 10);
+  ctx.fillStyle = '#00B86B';
+  ctx.fillRect(0, H - 10, W * (t / DURATION), 10);
   ctx.globalAlpha = 1;
   ctx.restore();
   document.getElementById('prog').style.width = ((t / DURATION) * 100).toFixed(1) + '%';
@@ -467,7 +472,7 @@ document.getElementById('recBtn').addEventListener('click', () => {
   document.getElementById('playBtn').disabled = true;
   document.getElementById('status').textContent = 'Recording 60fps video + music + SFX… wait 16 seconds.';
   const sfx = createSoundtrack();
-  const vStream = cv.captureStream(60);
+  const vStream = cv.captureStream(30);
   const combined = new MediaStream([...vStream.getVideoTracks(), ...sfx.stream.getAudioTracks()]);
   if (sfx.ac.state === 'suspended') sfx.ac.resume().catch(() => {});
   const candidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
@@ -475,7 +480,7 @@ document.getElementById('recBtn').addEventListener('click', () => {
   for (const mt of candidates) {
     try {
       if (mt && !MediaRecorder.isTypeSupported(mt)) continue;
-      rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 18000000 : 6000000 }) : new MediaRecorder(combined);
+      rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 16000000 : 8000000 }) : new MediaRecorder(combined);
       mp4Type = rec.mimeType || mt || 'video/webm';
       break;
     } catch {}
@@ -516,14 +521,14 @@ function recordOneVideo(prefix = 'mynic-promo') {
   return new Promise((resolve) => {
     const sfx = createSoundtrack();
     if (sfx.ac.state === 'suspended') sfx.ac.resume().catch(() => {});
-    const vStream = cv.captureStream(60);
+    const vStream = cv.captureStream(30);
     const combined = new MediaStream([...vStream.getVideoTracks(), ...sfx.stream.getAudioTracks()]);
     const candidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
     let rec = null, mp4Type = 'video/webm';
     for (const mt of candidates) {
       try {
         if (mt && !MediaRecorder.isTypeSupported(mt)) continue;
-        rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 18000000 : 6000000 }) : new MediaRecorder(combined);
+        rec = mt ? new MediaRecorder(combined, { mimeType: mt, videoBitsPerSecond: SCALE === 2 ? 16000000 : 8000000 }) : new MediaRecorder(combined);
         mp4Type = rec.mimeType || mt || 'video/webm';
         break;
       } catch {}
@@ -588,7 +593,7 @@ function renderMadeVideos() {
     `<div style="padding:7px 9px;border-radius:8px;background:#0B1117;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px">` +
       `<div style="min-width:0;flex:1"><div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.title.replace(/</g,'&lt;')}</div>` +
       `<div style="font-size:10.5px;color:var(--muted)">${v.file.replace(/</g,'&lt;')} · ${v.fmt} · ${v.time}</div></div>` +
-      (videoBlobUrls.has(v.file) ? `<a href="${videoBlobUrls.get(v.file)}" download="${v.file.replace(/"/g,'')}" style="flex-shrink:0;background:#059669;color:#FFFFFF;text-decoration:none;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:6px">⬇</a>` : '') +
+      `<div style="display:flex;gap:4px;flex-shrink:0">` +`<button type="button" data-copy-title="${v.title.replace(/"/g,'&quot;')}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copyTitle);const b=this;b.textContent='✓';setTimeout(()=>b.textContent='Copy',1200);" style="flex:0;min-width:auto;background:#1F2A37;color:#F8FAFC;font-size:10px;font-weight:700;padding:4px 7px;border-radius:6px">Copy</button>` +(videoBlobUrls.has(v.file) ? `<a href="${videoBlobUrls.get(v.file)}" download="${v.file.replace(/"/g,'')}" style="flex-shrink:0;background:#059669;color:#FFFFFF;text-decoration:none;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:6px">⬇</a>` : '') +`</div>` +
     `</div>`
   ).join('');
 }
